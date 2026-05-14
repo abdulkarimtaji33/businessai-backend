@@ -40,10 +40,16 @@ async function run(): Promise<void> {
       ) ENGINE=InnoDB
     `);
 
-    // Find SQL files (repo/sql — __dirname is backend/src/scripts when using ts-node)
-    const sqlDir = path.resolve(__dirname, '../../../sql');
-    if (!fs.existsSync(sqlDir)) {
-      console.error(`SQL directory not found: ${sqlDir}`);
+    // SQL dir: standalone repo uses backend/sql; monorepo uses <root>/sql next to backend/
+    const sqlDirCandidates = [
+      path.resolve(__dirname, '../../sql'),
+      path.resolve(__dirname, '../../../sql'),
+    ];
+    const sqlDir = sqlDirCandidates.find((p) => fs.existsSync(p));
+    if (!sqlDir) {
+      console.error(
+        `SQL directory not found. Tried:\n${sqlDirCandidates.join('\n')}`
+      );
       process.exit(1);
     }
 
